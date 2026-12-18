@@ -139,5 +139,5 @@ fn main() {
             palette::hide_palette
         ])
         .run(tauri::generate_context!())
-        .expect("BetterPrompt konnte nicht gestartet werden");
+        .expect("BetterPrompt failed to start");
 }

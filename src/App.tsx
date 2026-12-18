@@ -33,7 +33,7 @@ export function App() {
   const [researchMode, setResearchMode] = usePreference("webResearch", researchModes, "on")
   const researchEnabled = researchMode === "on"
   const toggleResearch = () => setResearchMode(researchEnabled ? "off" : "on")
-  const [dictationLanguage, setDictationLanguage] = usePreference("dictationLanguage", dictationLanguages, "de")
+  const [dictationLanguage, setDictationLanguage] = usePreference("dictationLanguage", dictationLanguages, "en")
   const [model, setModel] = usePreference("model", models, "gpt-6.3-astra", legacyModels)
   const [target, setTarget] = usePreference("target", targets, "codex")
   const [codexEffort, setCodexEffort] = usePreference("effort", efforts, defaultEffort)
@@ -250,20 +250,20 @@ export function App() {
         <header data-tauri-drag-region="">
           {settings ? (
             <Button icon={<ArrowLeft />} variant="ghost" size="sm" ref={back}
-              aria-label="Zurück" className="icon-btn back" onClick={() => setSettings(false)} />
+              aria-label="Back" className="icon-btn back" onClick={() => setSettings(false)} />
           ) : <img alt="" className="app-icon" src={logo} draggable={false} />}
-          <h1 data-tauri-drag-region="">{settings ? "Einstellungen" : "BetterPrompt"}</h1>
+          <h1 data-tauri-drag-region="">{settings ? "Settings" : "BetterPrompt"}</h1>
           {!settings && result !== null ? (
             <div role="group" aria-label="Version" className="versions">
-              {["Original", "Verbessert"].map((name, i) => <button key={name}
+              {["Original", "Improved"].map((name, i) => <button key={name}
                 aria-pressed={showResult === Boolean(i)} disabled={working || voice.active}
                 onClick={() => { setShowResult(Boolean(i)); setCopied(false); setError("") }}>
                 {name}
               </button>)}
             </div>
           ) : !settings && status?.registered ? (
-            <Tip label="Tastenkürzel ändern">
-              <button className="shortcut" aria-label="Tastenkürzel anpassen" onClick={() => openSettings()}>
+            <Tip label="Change shortcut">
+              <button className="shortcut" aria-label="Customize shortcut" onClick={() => openSettings()}>
                 <Keys combo={status.shortcut} />
               </button>
             </Tip>
@@ -271,18 +271,18 @@ export function App() {
           <div className="header-actions">
             {!settings && <>
               {showResult && rewrite ? <ResearchInfo research={rewrite.research} sources={rewrite.sources} />
-                : <Tip label={researchEnabled ? "Webrecherche an · Zum Ausschalten klicken" : "Webrecherche aus · Zum Einschalten klicken"}>
+                : <Tip label={researchEnabled ? "Web research on · Click to turn off" : "Web research off · Click to turn on"}>
                     <Button size="sm" variant="ghost" className="icon-btn research-toggle" disabled={working}
-                      icon={researchEnabled ? <Globe /> : <GlobeOff />} aria-label="Automatische Webrecherche"
+                      icon={researchEnabled ? <Globe /> : <GlobeOff />} aria-label="Automatic web research"
                       aria-pressed={researchEnabled} onClick={toggleResearch} />
                   </Tip>}
-              {(draft || result !== null) && <IconButton icon={<SquarePen />} label="Neuer Prompt"
-                tip="Neuer Prompt · Strg + N" disabled={working || voice.active} onClick={reset} />}
-              <IconButton icon={<Gear />} label="Einstellungen" tip="Einstellungen · Strg + ,"
+              {(draft || result !== null) && <IconButton icon={<SquarePen />} label="New prompt"
+                tip="New prompt · Ctrl + N" disabled={working || voice.active} onClick={reset} />}
+              <IconButton icon={<Gear />} label="Settings" tip="Settings · Ctrl + ,"
                 onClick={() => openSettings()} />
               <span className="divider" />
             </>}
-            <IconButton icon={<X />} label="Ausblenden" tip="Ausblenden · Esc" onClick={hide} />
+            <IconButton icon={<X />} label="Hide" tip="Hide · Esc" onClick={hide} />
           </div>
         </header>
 
@@ -292,11 +292,11 @@ export function App() {
             setupVoice={setupVoice} dictationLanguage={dictationLanguage} onDictationLanguage={setDictationLanguage} />
         ) : (
           <>
-            <section className="composer" aria-label="Prompt bearbeiten" data-effort={request?.effort}>
+            <section className="composer" aria-label="Edit prompt" data-effort={request?.effort}>
               <textarea key={showResult ? "result" : "draft"} ref={editor} dir="auto" rows={3}
                 readOnly={working} value={current} spellCheck={false} autoComplete="off"
-                aria-label={showResult ? "Verbesserter Prompt" : "Dein Prompt"}
-                placeholder={voice.phase === "recording" ? "Sprich jetzt …" : "Prompt eingeben oder einfügen …"}
+                aria-label={showResult ? "Improved prompt" : "Your prompt"}
+                placeholder={voice.phase === "recording" ? "Speak now …" : "Type or paste a prompt …"}
                 onChange={event => {
                   voice.manualEdit()
                   if (showResult && rewrite) setRewrite({ ...rewrite, text: event.target.value })
@@ -309,23 +309,23 @@ export function App() {
                 {request ? <>
                   <ThinkingStatus request={request} />
                   <Button size="sm" variant="secondary" className="submit" icon={<Square fill="currentColor" />}
-                    onClick={() => void desktop.cancel()}>Stopp</Button>
+                    onClick={() => void desktop.cancel()}>Stop</Button>
                 </> : showResult ? <>
                   <div className="pickers result-pickers">
                     {generationControls}
                     <Button variant="ghost" size="sm" icon={<RotateCcw />} disabled={!canSend}
                       onClick={() => void submit()}>
-                      {generatedFor === target ? "Erneut verbessern" : "Für " + targets[target] + " verbessern"}
+                      {generatedFor === target ? "Improve again" : "Improve for " + targets[target]}
                     </Button>
                   </div>
                   <Button size="sm" className="submit" icon={copied ? <Check /> : <Copy />}
                     disabled={!result?.trim()} onClick={() => void copy(false)}>
-                    {copied ? "Kopiert" : "Kopieren"}
+                    {copied ? "Copied" : "Copy"}
                   </Button>
                 </> : <>
                   <div className="pickers">
                     {generationControls}
-                    <Choice label="Ausgabesprache" value={language} options={languages}
+                    <Choice label="Output language" value={language} options={languages}
                       icon={<Languages />} change={key => {
                         setLanguage(key); setError(""); editor.current?.focus()
                       }} />
@@ -334,7 +334,7 @@ export function App() {
                     <VoiceControl phase={voice.phase} subscribeLevel={voice.subscribeLevel}
                       onStart={toggleVoice} onCancel={cancelVoice} onAccept={voice.accept} />
                     {!voice.active && <Button className="submit" size="sm" disabled={!canSend}
-                      iconRight={<CornerDownLeft />} onClick={() => void submit()}>Verbessern</Button>}
+                      iconRight={<CornerDownLeft />} onClick={() => void submit()}>Improve</Button>}
                   </div>
                 </>}
               </div>
@@ -343,31 +343,31 @@ export function App() {
             {!warning && shortcutBusy && <Notice text={message("shortcutBusy")} />}
             <footer>
               <div className="routing">
-                <span className="cli" title={native ? "Das gewählte Modell verwendet die lokale " + providers[provider] : undefined}>
+                <span className="cli" title={native ? "The selected model uses your local " + providers[provider] : undefined}>
                   <span className="dot" data-status={working ? "working" : available ? "ready" : "offline"} />
-                  {native ? providers[provider] : "Desktop-Vorschau"}
+                  {native ? providers[provider] : "Desktop preview"}
                 </span>
                 <TargetPicker value={target} change={setTarget} disabled={working} focusEditor={focusEditor} />
               </div>
               <div className="hints">
                 {voice.active ? <>
-                  <span className="voice-hint" title={"Diktiersprache · " + dictationLanguages[dictationLanguage]}>
-                    {voice.phase === "connecting" ? "Verbinden …"
-                      : voice.phase === "finishing" ? "Abschließen …" : "Deepgram"}
+                  <span className="voice-hint" title={"Dictation language · " + dictationLanguages[dictationLanguage]}>
+                    {voice.phase === "connecting" ? "Connecting …"
+                      : voice.phase === "finishing" ? "Finishing …" : "Deepgram"}
                   </span>
-                  {voice.phase === "recording" && <span><Keys combo="↵" /> Übernehmen</span>}
-                  <span><Keys combo="Esc" /> Abbrechen</span>
-                </> : working ? <span><Keys combo="Esc" /> Abbrechen</span>
-                  : showResult ? <span><Keys combo="Ctrl+↵" /> Kopieren und ausblenden</span>
+                  {voice.phase === "recording" && <span><Keys combo="↵" /> Accept</span>}
+                  <span><Keys combo="Esc" /> Cancel</span>
+                </> : working ? <span><Keys combo="Esc" /> Cancel</span>
+                  : showResult ? <span><Keys combo="Ctrl+↵" /> Copy and hide</span>
                   : <>
-                      {draft.length >= MAX_LENGTH * 0.9 && <span>{draft.length.toLocaleString("de-DE")} / 32.000</span>}
-                      <span className="break-hint"><Keys combo="Shift+↵" /> Neue Zeile</span>
-                      <span><Keys combo="Esc" /> Ausblenden</span>
+                      {draft.length >= MAX_LENGTH * 0.9 && <span>{draft.length.toLocaleString("en-US")} / 32,000</span>}
+                      <span className="break-hint"><Keys combo="Shift+↵" /> New line</span>
+                      <span><Keys combo="Esc" /> Hide</span>
                     </>}
               </div>
             </footer>
-            <span className="sr-only" role="status">{copied ? "Prompt kopiert" :
-              showResult && !working ? "Verbesserter Prompt ist bereit" : ""}</span>
+            <span className="sr-only" role="status">{copied ? "Prompt copied" :
+              showResult && !working ? "The improved prompt is ready" : ""}</span>
           </>
         )}
       </div>

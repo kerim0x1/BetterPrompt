@@ -13,12 +13,12 @@ const levelsByProvider: Record<"codex" | "claude", Effort[]> = {
   claude: Object.keys(claudeEfforts) as Effort[],
 }
 const explanations: Record<Effort, string> = {
-  low: "Schnell für einfache Umformulierungen.",
-  medium: "Für alltägliche Aufgaben mit wenigen Vorgaben.",
-  high: "Gründlich bei komplexen Anforderungen.",
-  xhigh: "Für schwierige Aufgaben mit mehreren Schritten.",
-  max: "Maximale Denktiefe für anspruchsvolle Prompts.",
-  ultra: "Codex kann weitere Agenten zur Prüfung einsetzen.",
+  low: "Fast, for simple rewording.",
+  medium: "For everyday tasks with few requirements.",
+  high: "Thorough, for complex requirements.",
+  xhigh: "For difficult tasks with several steps.",
+  max: "Maximum depth for demanding prompts.",
+  ultra: "Codex can bring in more agents to review the wording.",
 }
 
 function LevelIcon({ level, model, active = false }: { level: Effort; model: Model; active?: boolean }) {
@@ -91,7 +91,7 @@ export function ThinkingPicker({ model, value, onChange, focusEditor }: PickerPr
             <Brain aria-hidden="true" size={17} />
             <strong>Thinking</strong>
             <span>{models[model]}</span>
-            <button type="button" aria-label="Auf High zurücksetzen" title="Auf High zurücksetzen"
+            <button type="button" aria-label="Reset to High" title="Reset to High"
               disabled={shown === defaultEffort} onClick={() => commit(defaultEffort)}>
               <RotateCcw size={13} /> Reset
             </button>
@@ -107,7 +107,7 @@ export function ThinkingPicker({ model, value, onChange, focusEditor }: PickerPr
                 {levels.map((level, i) => <i key={level} data-filled={i < index} />)}
               </span>
             </Slider.Track>
-            <Slider.Thumb ref={thumb} className="thinking-thumb" aria-label="Thinking-Stufe"
+            <Slider.Thumb ref={thumb} className="thinking-thumb" aria-label="Thinking level"
               aria-valuetext={efforts[shown]} aria-describedby={descriptionId}
               onKeyDown={event => {
                 if (event.key === "Enter") {

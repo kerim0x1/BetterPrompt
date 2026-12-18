@@ -24,11 +24,11 @@ for Codex or Claude Code, written by the CLI you are already signed in to.
 [Shortcuts](#shortcuts) ·
 [Privacy](#privacy) ·
 [Build](#build-from-source) ·
-[Deutsch](docs/README.de.md)
+[Guide](docs/GUIDE.md)
 
-<img src="docs/media/demo.webp" width="880" alt="BetterPrompt turning a short German draft into a detailed English prompt, then showing the web sources and copying the result">
+<img src="docs/media/demo.webp" width="880" alt="BetterPrompt turning a short draft into a detailed prompt, then showing the web sources and copying the result">
 
-<sub>German draft in, English prompt out. The result is real model output recorded by the project's live tests. The wait is shortened.</sub>
+<sub>The result is real model output recorded by the project's live tests, which send this draft in German. The wait is shortened.</sub>
 
 </div>
 
@@ -42,13 +42,13 @@ It writes the prompt and nothing else. Running it stays up to you.
 
 > **You type**
 >
-> *Mach die Nachtszene mit den Neonreklamen im Regen filmischer. Das Licht soll weich strahlen, aber die Schrift muss scharf lesbar bleiben. Die Kamera steht still, bitte kein Filmkorn.*
->
-> <sub>In English: make the night scene with the neon signs in the rain more cinematic. The light should glow softly, but the lettering has to stay sharp. The camera stays still, no film grain please.</sub>
+> *Make the night scene with the neon signs in the rain more cinematic. The light should glow softly, but the lettering has to stay sharp and readable. The camera stays still, no film grain please.*
 >
 > **You get** (first of eight paragraphs)
 >
 > Make the existing night scene with neon signs in the rain look noticeably more cinematic. The light should glow softly, the lettering must stay sharp and readable, the camera stays completely still, and there must be no film grain. First look at whatever material you have to work with and establish how the scene is made (3D or game engine, shader or web graphics, compositing, video or image editing, or a generative tool), then carry out the changes with the means that medium actually offers. If the scene itself is not available to you, ask for it. Keep the existing composition, sign wording and overall identity of the scene. The aim is a better-looking version of this shot, not a new one.
+>
+> <sub>Real model output from the project's live tests. The test sends this draft in German. It is shown here in translation.</sub>
 
 ## Features
 
@@ -87,8 +87,8 @@ It writes the prompt and nothing else. Running it stays up to you.
 | **Thinking** | Low, Medium, High, Extra High, Max. Ultra on Codex only. |
 | **Prompt styles** | Codex, Claude Code |
 | **Output language** | English, German, or the language of the draft |
-| **Dictation** | [Deepgram](https://console.deepgram.com/) Nova-3 in German, English or auto-detect. Optional, with your own API key. |
-| **Interface** | German |
+| **Dictation** | [Deepgram](https://console.deepgram.com/) Nova-3 in English, German or auto-detect. Optional, with your own API key. |
+| **Interface** | English |
 | **Limits** | 32,000 characters per draft, two minutes per request |
 
 Not supported: macOS, Linux, ARM64 builds and other model providers.
@@ -158,7 +158,7 @@ npx playwright install chromium
 npm test           # UI tests against a mocked desktop bridge
 ```
 
-The German guide covers the optional live tests and the personal build with a preset dictation key: [docs/README.de.md](docs/README.de.md). Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+The [guide](docs/GUIDE.md) covers every feature in detail, the optional live tests and the personal build with a preset dictation key. Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 

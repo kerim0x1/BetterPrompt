@@ -104,10 +104,10 @@ pub fn hide_palette(window: WebviewWindow) -> Result<(), &'static str> {
 
 pub fn install_tray(app: &AppHandle) -> tauri::Result<()> {
     let menu = MenuBuilder::new(app)
-        .text("open", "BetterPrompt öffnen")
-        .text("settings", "Einstellungen")
+        .text("open", "Open BetterPrompt")
+        .text("settings", "Settings")
         .separator()
-        .text("quit", "Beenden")
+        .text("quit", "Quit")
         .build()?;
     TrayIconBuilder::new()
         .icon(tauri::image::Image::from_bytes(include_bytes!(

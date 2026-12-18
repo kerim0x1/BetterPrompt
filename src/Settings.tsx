@@ -11,11 +11,11 @@ import "./voice-settings.css"
 type KeyAction = "change" | "remove" | null
 
 function keyHint(source: Status["deepgram"] | undefined, action: KeyAction) {
-  if (!source) return native ? "Status wird geladen …" : "In der Windows-App einrichten."
-  if (source === "missing") return "Nur zum Diktieren erforderlich."
-  if (action === "remove") return "Eigenen Schlüssel entfernen?"
-  if (source === "personal") return action ? "Dein eigener Schlüssel hat Vorrang." : "Für dein Windows-Konto voreingestellt."
-  return action ? "Ersetzt den gespeicherten Schlüssel." : "Eigener Schlüssel gespeichert."
+  if (!source) return native ? "Loading status …" : "Set up in the Windows app."
+  if (source === "missing") return "Only needed for dictation."
+  if (action === "remove") return "Remove your own key?"
+  if (source === "personal") return action ? "Your own key takes priority." : "Preset for your Windows account."
+  return action ? "Replaces the saved key." : "Your own key is saved."
 }
 
 function readKey(event: KeyboardEvent): string | null {
@@ -103,35 +103,35 @@ export function Settings({
   }
 
   return (
-    <section className="settings" aria-label="Einstellungen">
+    <section className="settings" aria-label="Settings">
       <div className="settings-list">
         <div className="setting">
           <Keyboard />
           <div className="setting-text">
-            <strong>Globales Tastenkürzel</strong>
+            <strong>Global shortcut</strong>
             <span>{shortcut === "Ctrl+O" && status?.registered
-              ? "Ersetzt „Datei öffnen“, solange die App läuft."
-              : "Öffnet oder verbirgt das Fenster in jeder App."}</span>
+              ? "Replaces \"Open file\" while the app is running."
+              : "Shows or hides the window from any app."}</span>
           </div>
           <div className="key-control">
             <button type="button" className="recorder" data-recording={recording}
-              aria-label="Tastenkürzel ändern" disabled={!status || saving}
+              aria-label="Change shortcut" disabled={!status || saving}
               onClick={() => { setError(""); setRecording(!recording) }}
               onKeyDown={record}
               onBlur={() => setRecording(false)}>
-              {recording ? "Tasten drücken …" : shortcut ? <Keys combo={shortcut} /> : "Festlegen"}
+              {recording ? "Press keys …" : shortcut ? <Keys combo={shortcut} /> : "Set"}
             </button>
-            {shortcut && <IconButton icon={<X />} label="Tastenkürzel deaktivieren" disabled={saving}
+            {shortcut && <IconButton icon={<X />} label="Disable shortcut" disabled={saving}
               onClick={() => void save(() => desktop.setShortcut(""))} />}
           </div>
         </div>
         <div className="setting">
           <Monitor />
           <div className="setting-text">
-            <strong>Mit Windows starten</strong>
-            <span>Startet im Hintergrund im Infobereich.</span>
+            <strong>Start with Windows</strong>
+            <span>Starts in the background in the system tray.</span>
           </div>
-          <button type="button" role="switch" className="switch" aria-label="Mit Windows starten"
+          <button type="button" role="switch" className="switch" aria-label="Start with Windows"
             aria-checked={status?.autostart ?? false} disabled={!status || saving}
             onClick={() => void save(() => desktop.setAutostart(!status?.autostart))}>
             <span />
@@ -139,25 +139,25 @@ export function Settings({
         </div>
         <div className="setting">
           <SunMoon />
-          <div className="setting-text"><strong>Darstellung</strong></div>
-          <Choice label="Darstellung" value={theme} options={themes} change={onTheme} />
+          <div className="setting-text"><strong>Appearance</strong></div>
+          <Choice label="Appearance" value={theme} options={themes} change={onTheme} />
         </div>
         <div className="setting research-setting">
           <Globe />
           <div className="setting-text">
-            <strong>Automatische Webrecherche</strong>
-            <span>Die CLI kann Fachbegriffe online suchen. Bei vertraulichen Texten ausschalten.</span>
+            <strong>Automatic web research</strong>
+            <span>The CLI can look up technical terms online. Turn it off for confidential text.</span>
           </div>
-          <button type="button" className="switch" role="switch" aria-label="Automatische Webrecherche"
+          <button type="button" className="switch" role="switch" aria-label="Automatic web research"
             aria-checked={researchEnabled} onClick={toggleResearch}><span /></button>
         </div>
         <div className="setting voice-language">
           <Mic />
           <div className="setting-text">
-            <strong>Diktiersprache</strong>
-            <span>Beim Diktieren sendet die App dein Audio an Deepgram.</span>
+            <strong>Dictation language</strong>
+            <span>While you dictate, the app sends your audio to Deepgram.</span>
           </div>
-          <Choice label="Diktiersprache" value={dictationLanguage}
+          <Choice label="Dictation language" value={dictationLanguage}
             options={dictationLanguages} change={onDictationLanguage} />
         </div>
         <div className="setting voice-key" onKeyDown={event => {
@@ -168,29 +168,29 @@ export function Settings({
         }}>
           <KeyRound />
           <div className="setting-text">
-            <strong id="voice-key-label">Deepgram-API-Schlüssel</strong>
+            <strong id="voice-key-label">Deepgram API key</strong>
             <span role="status" id="voice-key-hint">{keyHint(deepgram, keyAction)}</span>
           </div>
           {deepgram === "missing" || keyAction === "change" ? (
             <form autoComplete="off" onSubmit={submitKey}>
               <input ref={keyInput} type="password" autoComplete="off" spellCheck={false}
                 aria-labelledby="voice-key-label" aria-describedby="voice-key-hint"
-                placeholder="Schlüssel einfügen" disabled={saving} autoFocus={setupVoice || !!keyAction} />
-              <Button type="submit" size="sm" disabled={saving}>Speichern</Button>
-              {keyAction && <IconButton icon={<X />} label="Abbrechen" disabled={saving}
+                placeholder="Paste key" disabled={saving} autoFocus={setupVoice || !!keyAction} />
+              <Button type="submit" size="sm" disabled={saving}>Save</Button>
+              {keyAction && <IconButton icon={<X />} label="Cancel" disabled={saving}
                 onClick={cancelKeyAction} />}
             </form>
           ) : keyAction === "remove" ? (
             <div className="key-control">
-              <Button size="sm" variant="destructive" disabled={saving} onClick={() => updateKey("")}>Entfernen</Button>
-              <IconButton icon={<X />} label="Abbrechen" disabled={saving} onClick={cancelKeyAction} />
+              <Button size="sm" variant="destructive" disabled={saving} onClick={() => updateKey("")}>Remove</Button>
+              <IconButton icon={<X />} label="Cancel" disabled={saving} onClick={cancelKeyAction} />
             </div>
           ) : deepgram && (
             <div className="key-control">
               <Button size="sm" variant="ghost" disabled={saving} onClick={() => setKeyAction("change")}>
-                {deepgram === "personal" ? "Eigenen verwenden" : "Ändern"}
+                {deepgram === "personal" ? "Use my own" : "Change"}
               </Button>
-              {deepgram === "saved" && <IconButton icon={<Trash2 />} label="Deepgram-API-Schlüssel entfernen"
+              {deepgram === "saved" && <IconButton icon={<Trash2 />} label="Remove Deepgram API key"
                 disabled={saving} onClick={() => setKeyAction("remove")} />}
             </div>
           )}
@@ -199,9 +199,9 @@ export function Settings({
       {error && <Notice text={error} dismiss={() => setError("")} />}
       {!error && shortcut && !status?.registered && <Notice text={message("shortcutBusy")} />}
       <div className="settings-bottom">
-        <p>Die App speichert keinen Promptverlauf. Je nach Modell sendet die gewählte CLI deinen Text an OpenAI oder Anthropic.</p>
+        <p>The app keeps no prompt history. Depending on the model, the selected CLI sends your text to OpenAI or Anthropic.</p>
         <Button size="sm" variant="ghost" icon={<Power />} disabled={!native}
-          onClick={() => void desktop.quit()}>App beenden</Button>
+          onClick={() => void desktop.quit()}>Quit app</Button>
       </div>
     </section>
   )

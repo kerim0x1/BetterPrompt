@@ -2,9 +2,9 @@
   "identifier": "app.betterprompt.desktop",
   "bundle": {
     "publisher": "BetterPrompt",
-    "shortDescription": "Prompts mit Codex CLI oder Claude Code verbessern",
+    "shortDescription": "Improve prompts with Codex CLI or Claude Code",
     "resources": {
-      "../packaging/Erste-Schritte.txt": "Erste-Schritte.txt",
+      "../packaging/Getting-Started.txt": "Getting-Started.txt",
       "../licenses/": "licenses/",
       "../.local/setup-notices.txt": "licenses/Third-Party-Notices.txt"
     },

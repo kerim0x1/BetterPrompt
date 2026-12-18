@@ -39,7 +39,7 @@ export function ModelPicker({ value, change, focusEditor }: {
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger asChild>
-        <button className="picker model-picker" type="button" aria-label={"Modell, " + models[value]}>
+        <button className="picker model-picker" type="button" aria-label={"Model, " + models[value]}>
           <ProviderMark provider={providerFor(value)} />
           <span>{models[value]}</span>
           <ChevronDown className="chevron" />
@@ -90,8 +90,8 @@ export function TargetPicker({ value, change, disabled, focusEditor }: {
   focusEditor: () => void
 }) {
   return (
-    <div className="target-picker" role="radiogroup" aria-label="Optimieren für">
-      <span>Optimieren für</span>
+    <div className="target-picker" role="radiogroup" aria-label="Optimize for">
+      <span>Optimize for</span>
       <div className="target-options">
         {targetKeys.map(target =>
           <label key={target}>

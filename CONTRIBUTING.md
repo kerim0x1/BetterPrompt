@@ -35,7 +35,8 @@ CI runs the same commands on every pull request.
 ## Good to know
 
 - The model instructions in `src-tauri/src/*.txt` are covered by unit tests in `rewrite.rs`. If you change the wording, update the assertions with it.
-- The ignored `live_` tests send real requests through your own Codex or Claude account and use quota. Run them only when you change the instructions or the CLI calls. The commands are listed in [docs/README.de.md](docs/README.de.md).
+- The ignored `live_` tests send real requests through your own Codex or Claude account and use quota. Run them only when you change the instructions or the CLI calls. The commands are listed in the [guide](docs/GUIDE.md#development-on-windows).
 - The draft reaches the CLI over stdin only. Do not pass user text as a command-line argument or through a shell.
 - Never commit `.local/`. It holds the optional personal dictation key and build output.
-- The interface is German. Keep new labels consistent with the existing ones.
+- The interface is English. Keep new labels consistent with the existing ones.
+- Some drafts in the Rust tests are German on purpose. They cover input in another language and the German "do not search" phrases.

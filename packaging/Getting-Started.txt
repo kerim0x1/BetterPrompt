@@ -1,0 +1,74 @@
+BetterPrompt for Windows
+
+1. Connect your own account
+
+   You need an internet connection and one of the two CLIs. If you are
+   already signed in to Codex CLI or Claude Code, continue with step 2.
+
+   Codex CLI
+   https://developers.openai.com/codex/cli/
+   Sign in with codex login in a terminal.
+
+   Claude Code
+   https://code.claude.com/docs/en/setup
+   Sign in with claude auth login in a terminal.
+
+   If a model is not available right after you installed a CLI, restart
+   BetterPrompt. To close the app completely, right-click its icon next
+   to the clock and choose "Quit".
+
+2. Write a prompt
+
+   Open BetterPrompt from the Start menu. In the model menu at the bottom
+   left, choose a model of the CLI you are signed in to. If you only use
+   Claude Code, pick Claude Sonnet 5.5, for example.
+
+   "Optimize for" sets who will receive the finished prompt. It does not
+   change which CLI is used.
+
+   Type your draft and press Enter. BetterPrompt has the model work out
+   every point and compare the new version with your draft. "Original"
+   and "Improved" let you compare both texts. The app does not carry out
+   the task.
+
+   The globe in the draft turns automatic web research on or off. It is
+   on at first. The selected CLI can send general search terms to
+   external services. Turn the search off before you send confidential
+   text. The CLI receives the draft either way.
+
+   A green dot on the globe in the result marks a reported web search.
+   Click it to see the listed sources. They stay separate when you copy
+   the prompt.
+
+3. Dictate (optional)
+
+   Click the microphone or press Ctrl + M in the draft. The first time,
+   add your own Deepgram API key in the settings and choose the dictation
+   language. You can create an account at
+   https://console.deepgram.com/
+
+   Allow microphone access. Speak as soon as the recording runs. The
+   check mark or Enter accepts the text. Esc discards the dictation. Only
+   another Enter starts the improvement.
+
+   While you record, audio is sent to Deepgram. Depending on your
+   account, this can cost money. BetterPrompt saves no audio files. The
+   key is stored encrypted for your Windows account.
+
+4. Shortcuts
+
+   Ctrl + O          Show or hide the window
+   Ctrl + M          Start or accept dictation in the draft
+   Shift + Enter     New line
+   Ctrl + Enter      Copy the result and hide the window
+   Ctrl + N          Start a new prompt
+   Esc               Cancel the current step or hide the window
+
+   While BetterPrompt runs, Ctrl + O replaces the usual shortcut for
+   "Open file". Use the gear icon to change or disable it.
+
+When you improve a draft, the selected CLI processes it. The terms and
+limits of your account apply. BetterPrompt keeps no prompt history.
+Closing the window hides it in the system tray.
+
+You can remove BetterPrompt in the Windows settings under "Apps".

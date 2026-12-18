@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "BetterPrompt",
   "mainBinaryName": "BetterPrompt",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "identifier": "local.kerxm.betterprompt",
   "build": {
     "beforeDevCommand": "npm run dev:web",
@@ -38,7 +38,7 @@
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
     "windows": {
       "nsis": {
-        "languages": ["German", "English"],
+        "languages": ["English", "German"],
         "installerIcon": "icons/icon.ico",
         "installMode": "currentUser"
       }

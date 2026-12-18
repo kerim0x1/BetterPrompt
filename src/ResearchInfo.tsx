@@ -7,9 +7,9 @@ import { message, type Rewrite } from "./desktop"
 import "./research-info.css"
 
 const labels = {
-  used: "Webrecherche",
-  unconfirmed: "Keine bestätigte Websuche",
-  protected: "Websuche deaktiviert",
+  used: "Web research",
+  unconfirmed: "No confirmed web search",
+  protected: "Web search disabled",
 }
 
 function Source({ url, number }: { url: string; number: number }) {
@@ -34,10 +34,10 @@ function Source({ url, number }: { url: string; number: number }) {
     <li>
       <bdi dir="ltr">{url}</bdi>
       <IconButton icon={feedback === "copied" ? <Check /> : <Copy />}
-        label={`URL der Quelle ${number} kopieren`} tip={feedback === "copied" ? "Kopiert" : "URL kopieren"}
+        label={`Copy URL of source ${number}`} tip={feedback === "copied" ? "Copied" : "Copy URL"}
         onClick={copy} />
       <span role="status" className={feedback === "failed" ? "research-error" : "sr-only"}>
-        {feedback === "failed" ? message("clipboard") : feedback === "copied" ? "URL kopiert" : ""}
+        {feedback === "failed" ? message("clipboard") : feedback === "copied" ? "URL copied" : ""}
       </span>
     </li>
   )
@@ -64,18 +64,18 @@ export function ResearchInfo({ research, sources }: Pick<Rewrite, "research" | "
             <Icon size={16} aria-hidden="true" />
             <Popover.Title asChild><strong>{label}</strong></Popover.Title>
             <Popover.Close asChild>
-              <Button variant="ghost" size="sm" className="icon-btn" icon={<X />} aria-label="Schließen" />
+              <Button variant="ghost" size="sm" className="icon-btn" icon={<X />} aria-label="Close" />
             </Popover.Close>
           </div>
           <Popover.Description>
-            {research === "protected" && "BetterPrompt hat die Websuche lokal deaktiviert. Dein Prompt könnte sensible Daten enthalten oder eine Websuche ausschließen."}
-            {research === "unconfirmed" && "Die CLI hat für diesen Prompt keine Websuche gemeldet."}
+            {research === "protected" && "BetterPrompt turned web search off locally. Your prompt may contain sensitive data or rule out a web search."}
+            {research === "unconfirmed" && "The CLI reported no web search for this prompt."}
             {research === "used" && (urls.length
-              ? `Websuche bestätigt · ${urls.length} ${urls.length === 1 ? "Quelle" : "Quellen"}`
-              : "Websuche bestätigt. Die CLI hat keine Quellen angegeben.")}
+              ? `Web search confirmed · ${urls.length} ${urls.length === 1 ? "source" : "sources"}`
+              : "Web search confirmed. The CLI listed no sources.")}
           </Popover.Description>
           {urls.length > 0 && (
-            <ul aria-label="Quellen" tabIndex={0}>
+            <ul aria-label="Sources" tabIndex={0}>
               {urls.map((url, i) => <Source key={url} url={url} number={i + 1} />)}
             </ul>
           )}

@@ -4,7 +4,7 @@ import { listen } from "@tauri-apps/api/event"
 export const models = {
   "gpt-6.3-astra": "GPT-6.3 Astra",
   "gpt-6.2-sol": "GPT-6.2 Sol",
-  default: "CLI-Standard",
+  default: "CLI default",
   "claude-fable-5-2": "Claude Fable 5.2",
   "claude-opus-5-5": "Claude Opus 5.5",
   "claude-sonnet-5-5": "Claude Sonnet 5.5",
@@ -38,13 +38,13 @@ export const efforts = {
 export type Effort = keyof typeof efforts
 export const defaultEffort = "high"
 export const languages = {
-  english: "Englisch",
-  german: "Deutsch",
-  original: "Eingabesprache",
+  english: "English",
+  german: "German",
+  original: "Same as input",
 }
-export const themes = { dark: "Dunkel", light: "Hell", system: "System" }
-export const dictationLanguages = { de: "Deutsch", en: "Englisch", multi: "Automatisch" }
-export const researchModes = { on: "An", off: "Aus" }
+export const themes = { dark: "Dark", light: "Light", system: "System" }
+export const dictationLanguages = { de: "German", en: "English", multi: "Auto-detect" }
+export const researchModes = { on: "On", off: "Off" }
 export type Rewrite = {
   text: string
   research: "off" | "protected" | "unconfirmed" | "used"
@@ -95,32 +95,32 @@ export const desktop = {
 }
 
 const errors: Record<string, string> = {
-  voiceBrowser: "Öffne die Windows-App, um zu diktieren.",
-  voicePermission: "Mikrofonzugriff verweigert. Erlaube BetterPrompt den Zugriff und prüfe die Windows-Datenschutzeinstellungen.",
-  voiceAudio: "Das Mikrofon ist nicht verfügbar. Prüfe dein Eingabegerät und versuche es erneut.",
-  voiceEmpty: "Keine Sprache erkannt. Versuche es noch einmal.",
-  voiceKeyMissing: "Hinterlege einen Deepgram-API-Schlüssel in den Einstellungen.",
-  voiceKeyInvalid: "Prüfe den Deepgram-API-Schlüssel und seine Berechtigungen in den Einstellungen.",
-  voiceBusy: "Ein Diktat läuft bereits. Warte einen Moment und versuche es erneut.",
-  voiceLimit: "Das Deepgram-Limit ist erreicht. Versuche es später erneut.",
-  voiceCredit: "Prüfe das Guthaben deines Deepgram-Projekts.",
-  voiceNetwork: "Die Verbindung zu Deepgram wurde unterbrochen. Versuche es erneut.",
-  voiceLanguage: "Prüfe die Diktiersprache in den Einstellungen.",
-  voiceTimeout: "Deepgram hat nicht rechtzeitig geantwortet. Versuche es erneut.",
-  model: "Dieses Modell ist für dein Konto nicht verfügbar. Wähle ein anderes Modell.",
-  effort: "Das Modell unterstützt diese Thinking-Stufe nicht. Wähle eine andere Stufe.",
-  emptyInput: "Gib einen Prompt ein.",
-  incomplete: "Das Modell hat sein Textlimit erreicht. Dein Entwurf ist erhalten. Versuche es mit einem anderen Modell.",
-  interrupted: "Die Ausgabe wurde unterbrochen. Dein Entwurf ist erhalten. Versuche es erneut.",
-  tooLong: "Kürze deinen Prompt auf höchstens 32.000 Zeichen.",
-  busy: "Es wird noch eine Anfrage bearbeitet.",
-  clipboard: "Kopieren fehlgeschlagen. Markiere den Text und drücke Strg + C.",
-  shortcutBusy: "Das Kürzel ist bereits belegt. Wähle eine andere Tastenkombination.",
-  invalidShortcut: "Drücke Strg, Alt oder Win zusammen mit einem Buchstaben, einer Ziffer oder der Leertaste.",
-  settings: "Die Einstellungen konnten nicht gespeichert werden.",
-  autostart: "Der Windows-Autostart konnte nicht geändert werden.",
-  window: "Das Fenster konnte nicht angepasst werden.",
-  browser: "Öffne die Windows-App, um deine lokale CLI zu verwenden.",
+  voiceBrowser: "Open the Windows app to dictate.",
+  voicePermission: "Microphone access was denied. Allow BetterPrompt to use it and check the Windows privacy settings.",
+  voiceAudio: "The microphone is not available. Check your input device and try again.",
+  voiceEmpty: "No speech detected. Try again.",
+  voiceKeyMissing: "Add a Deepgram API key in the settings.",
+  voiceKeyInvalid: "Check the Deepgram API key and its permissions in the settings.",
+  voiceBusy: "A dictation is already running. Wait a moment and try again.",
+  voiceLimit: "The Deepgram limit has been reached. Try again later.",
+  voiceCredit: "Check the balance of your Deepgram project.",
+  voiceNetwork: "The connection to Deepgram was interrupted. Try again.",
+  voiceLanguage: "Check the dictation language in the settings.",
+  voiceTimeout: "Deepgram did not respond in time. Try again.",
+  model: "This model is not available for your account. Choose another model.",
+  effort: "The model does not support this thinking level. Choose another level.",
+  emptyInput: "Enter a prompt.",
+  incomplete: "The model reached its text limit. Your draft is kept. Try another model.",
+  interrupted: "The output was interrupted. Your draft is kept. Try again.",
+  tooLong: "Shorten your prompt to 32,000 characters or fewer.",
+  busy: "A request is still running.",
+  clipboard: "Copying failed. Select the text and press Ctrl + C.",
+  shortcutBusy: "This shortcut is already in use. Choose another key combination.",
+  invalidShortcut: "Press Ctrl, Alt or Win together with a letter, a digit or the space bar.",
+  settings: "The settings could not be saved.",
+  autostart: "The Windows autostart setting could not be changed.",
+  window: "The window could not be resized.",
+  browser: "Open the Windows app to use your local CLI.",
 }
 
 export function message(error: unknown, provider: Provider = "codex") {
@@ -130,15 +130,15 @@ export function message(error: unknown, provider: Provider = "codex") {
   const login = claude ? "claude auth login" : "codex login"
   switch (error) {
     case "missing": return claude
-      ? "Claude CLI fehlt. Installiere Claude Code für Windows und melde dich mit claude auth login an."
-      : "Codex CLI fehlt. Installiere sie mit npm install -g @openai/codex und melde dich mit codex login an."
-    case "auth": return "Melde dich im Terminal mit " + login + " an und versuche es erneut."
-    case "network": return cli + " ist gerade nicht erreichbar. Prüfe deine Internetverbindung."
-    case "version": return "Aktualisiere die " + cli + " und versuche es erneut."
-    case "limit": return "Das Nutzungslimit der " + cli + " ist erreicht. Versuche es später erneut."
-    case "timeout": return "Die " + cli + " hat nach zwei Minuten noch nicht geantwortet."
-    case "empty": return "Die " + cli + " hat keinen Text zurückgegeben. Versuche es erneut."
-    default: return "Die " + cli + " konnte den Prompt nicht verbessern. Prüfe die Anmeldung mit "
-      + (claude ? "claude auth status" : "codex login status") + " im Terminal."
+      ? "Claude CLI is missing. Install Claude Code for Windows and sign in with claude auth login."
+      : "Codex CLI is missing. Install it with npm install -g @openai/codex and sign in with codex login."
+    case "auth": return "Sign in with " + login + " in a terminal and try again."
+    case "network": return cli + " cannot be reached right now. Check your internet connection."
+    case "version": return "Update " + cli + " and try again."
+    case "limit": return "The usage limit of " + cli + " has been reached. Try again later."
+    case "timeout": return cli + " has not answered after two minutes."
+    case "empty": return cli + " returned no text. Try again."
+    default: return cli + " could not improve the prompt. Check the sign-in with "
+      + (claude ? "claude auth status" : "codex login status") + " in a terminal."
   }
 }

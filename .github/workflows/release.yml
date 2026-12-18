@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v1.2.0 to build the installer on a clean runner.
+# Push a tag like v1.3.0 to build the installer on a clean runner.
 # The release is created as a draft. Review it, then publish it.
 on:
   push:

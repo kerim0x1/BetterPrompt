@@ -24,7 +24,7 @@ function DictationMeter({ subscribeLevel }: Partial<Pick<VoiceControlProps, "sub
   }), [subscribeLevel])
 
   return (
-    <span data-dictation-meter="" role="meter" aria-label="Mikrofonpegel"
+    <span data-dictation-meter="" role="meter" aria-label="Microphone level"
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(history.at(-1)! * 100)}>
       {history.map((level, index) => (
         <i key={index} aria-hidden="true" style={{ transform: `scaleY(${0.14 + level * 0.86})` }} />
@@ -49,19 +49,19 @@ export function VoiceControl({
 }: VoiceControlProps) {
   if (phase === "idle") {
     return (
-      <Tip label="Diktieren · Strg + M">
+      <Tip label="Dictate · Ctrl + M">
         <button type="button" className="dictation-button" data-variant="ghost" data-size="icon-sm"
-          aria-label="Diktieren" aria-keyshortcuts="Control+M" onClick={onStart} disabled={disabled}>
+          aria-label="Dictate" aria-keyshortcuts="Control+M" onClick={onStart} disabled={disabled}>
           <Mic size={16} aria-hidden="true" />
         </button>
       </Tip>
     )
   }
 
-  const pending = phase === "connecting" ? "Mikrofon wird verbunden"
-    : phase === "finishing" ? "Diktat wird abgeschlossen" : null
+  const pending = phase === "connecting" ? "Connecting microphone"
+    : phase === "finishing" ? "Finishing dictation" : null
   return (
-    <div data-dictation-controls={phase} role="group" aria-label="Diktat"
+    <div data-dictation-controls={phase} role="group" aria-label="Dictation"
       onKeyDown={event => {
         if (event.key === "Escape") {
           event.preventDefault()
@@ -69,17 +69,17 @@ export function VoiceControl({
           onCancel()
         }
       }}>
-      <span className="sr-only" role="status">{pending ?? "Aufnahme läuft"}</span>
+      <span className="sr-only" role="status">{pending ?? "Recording"}</span>
       <DictationMeter subscribeLevel={pending ? undefined : subscribeLevel} />
-      <Tip label="Diktat abbrechen · Esc">
+      <Tip label="Cancel dictation · Esc">
         <button type="button" className="dictation-button" data-variant="ghost" data-size="icon-sm"
-          aria-label="Diktat abbrechen" aria-keyshortcuts="Escape" onClick={onCancel}>
+          aria-label="Cancel dictation" aria-keyshortcuts="Escape" onClick={onCancel}>
           <X aria-hidden="true" />
         </button>
       </Tip>
-      <Tip label={pending ?? "Diktat übernehmen · Enter"}>
+      <Tip label={pending ?? "Accept dictation · Enter"}>
         <button type="button" className="dictation-button" data-variant="default" data-size="icon-sm"
-          aria-label={pending ?? "Diktat übernehmen"} aria-keyshortcuts="Enter"
+          aria-label={pending ?? "Accept dictation"} aria-keyshortcuts="Enter"
           onClick={onAccept} disabled={!!pending}>
           {pending ? <Bars /> : <Check aria-hidden="true" />}
         </button>

@@ -32,9 +32,7 @@ export function IconButton({ icon, label, onClick, disabled, tip }: {
   )
 }
 
-const keyNames: Record<string, string> = {
-  Ctrl: "Strg", Shift: "Shift", Super: "Win", Space: "Leertaste",
-}
+const keyNames: Record<string, string> = { Super: "Win" }
 
 export function Keys({ combo }: { combo: string }) {
   return (
@@ -81,7 +79,7 @@ export function Notice({ text, dismiss }: { text: string; dismiss?: () => void }
   return (
     <div role="alert" className="notice">
       <AlertCircle size={16} /><span>{text}</span>
-      {dismiss && <IconButton icon={<X />} label="Hinweis schließen" onClick={dismiss} />}
+      {dismiss && <IconButton icon={<X />} label="Dismiss notice" onClick={dismiss} />}
     </div>
   )
 }
