@@ -1,0 +1,19 @@
+{
+  "identifier": "app.betterprompt.desktop",
+  "bundle": {
+    "publisher": "BetterPrompt",
+    "shortDescription": "Prompts mit Codex CLI oder Claude Code verbessern",
+    "resources": {
+      "../packaging/Erste-Schritte.txt": "Erste-Schritte.txt",
+      "../licenses/": "licenses/",
+      "../.local/setup-notices.txt": "licenses/Third-Party-Notices.txt"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper", "silent": true },
+      "nsis": {
+        "uninstallerIcon": "icons/icon.ico",
+        "compression": "lzma"
+      }
+    }
+  }
+}

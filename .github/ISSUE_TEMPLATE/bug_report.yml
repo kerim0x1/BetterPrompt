@@ -1,0 +1,53 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please do not paste confidential prompts, API keys or tokens.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you saw instead. Include the message shown in the app.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BetterPrompt version
+      placeholder: 1.2.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: cli
+    attributes:
+      label: CLI
+      options:
+        - Codex CLI
+        - Claude Code
+        - Both
+        - Not related to a CLI
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model, thinking level and CLI version
+      placeholder: Claude Sonnet 5.5, High, claude 2.4.1
+  - type: dropdown
+    id: research
+    attributes:
+      label: Web research
+      options:
+        - "On"
+        - "Off"
+        - Not relevant

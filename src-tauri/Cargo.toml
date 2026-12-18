@@ -1,0 +1,32 @@
+[package]
+name = "betterprompt"
+version = "1.2.0"
+description = "BetterPrompt for Windows"
+license = "MIT"
+repository = "https://github.com/kerim0x1/BetterPrompt"
+edition = "2021"
+
+[features]
+personal-key = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+futures-util = { version = "0.3", features = ["sink"] }
+tokio-tungstenite = { version = "0.30", features = ["native-tls"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+zeroize = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "macros", "time", "process", "io-util"] }
+
+[profile.release]
+strip = true
+opt-level = "s"
+codegen-units = 8

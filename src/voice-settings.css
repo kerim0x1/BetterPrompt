@@ -1,0 +1,35 @@
+.voice-language .setting-text { flex: 1; }
+.voice-language .picker { flex: none; }
+.voice-key .setting-text { flex: 1 1 166px; }
+.voice-key .ui-button { --fs: 12.5px; --px: 9px; flex: none; }
+.voice-key form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 260px;
+  max-width: 310px;
+  min-width: 0;
+}
+.voice-key input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--ui-line);
+  border-radius: 9px;
+  background: var(--background);
+  color: var(--foreground);
+  caret-color: var(--ring);
+  font: inherit;
+  font-size: 12.5px;
+  user-select: text;
+}
+.voice-key input::placeholder { color: var(--muted-foreground); }
+.voice-key input:focus { outline: 2px solid var(--ring); outline-offset: 1px; }
+.voice-key input::-ms-reveal { display: none; }
+
+@media (max-width: 575px) {
+  .setting.voice-key:has(form) { flex-wrap: wrap; row-gap: 8px; padding-block: 10px; }
+  .voice-key:has(form) .setting-text { padding-block: 0; }
+  .voice-key form { flex-basis: 100%; max-width: none; }
+}

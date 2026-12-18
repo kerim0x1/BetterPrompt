@@ -1,0 +1,75 @@
+BetterPrompt für Windows
+
+1. Eigenes Konto verbinden
+
+   Du brauchst eine Internetverbindung und eine der beiden CLIs. Falls du
+   bereits mit Codex CLI oder Claude Code angemeldet bist, geht es direkt
+   mit Schritt 2 weiter.
+
+   Codex CLI
+   https://developers.openai.com/codex/cli/
+   Melde dich im Terminal mit codex login an.
+
+   Claude Code
+   https://code.claude.com/docs/en/setup
+   Melde dich im Terminal mit claude auth login an.
+
+   Starte BetterPrompt nach der Installation einer CLI neu, falls das Modell
+   noch nicht verfügbar ist. Du kannst die App über das Symbol neben der Uhr
+   mit einem Rechtsklick und „Beenden“ vollständig schließen.
+
+2. Prompt schreiben
+
+   Öffne BetterPrompt über das Startmenü. Wähle unten links im Modellmenü
+   ein Modell deiner angemeldeten CLI. Wenn du nur Claude Code verwendest,
+   wähle dort zum Beispiel Claude Sonnet 5.5.
+
+   Unter „Optimieren für“ legst du fest, wer den fertigen Prompt erhalten
+   soll. Diese Wahl ändert die verwendete CLI nicht.
+
+   Gib deinen Entwurf ein und drücke Enter. BetterPrompt lässt das Modell
+   jeden Punkt ausarbeiten und die neue Fassung mit dem Entwurf abgleichen.
+   Über „Original“ und „Verbessert“ kannst du beide Texte vergleichen.
+   Die App führt den Auftrag nicht aus.
+
+   Der Globus im Entwurf schaltet die automatische Webrecherche ein oder
+   aus. Sie ist anfangs aktiv. Die gewählte CLI kann allgemeine Suchbegriffe
+   an externe Dienste senden. Schalte die Suche vor dem Absenden aus, wenn
+   dein Text vertraulich ist. Die CLI erhält in beiden Fällen den Entwurf.
+
+   Ein grüner Punkt am Globus im Ergebnis zeigt eine gemeldete Websuche an.
+   Klicke darauf, um die angegebenen Quellen zu sehen. Beim Kopieren des
+   Prompts bleiben diese Quellen getrennt.
+
+3. Diktieren (optional)
+
+   Klicke auf das Mikrofon oder drücke im Entwurf Strg + M. Hinterlege
+   beim ersten Mal in den Einstellungen deinen eigenen Deepgram-API-Schlüssel
+   und wähle die Diktiersprache. Ein Konto bekommst du unter
+   https://console.deepgram.com/
+
+   Erlaube den Mikrofonzugriff. Sprich, sobald die Aufnahme läuft. Mit dem
+   Häkchen oder Enter übernimmst du den Text. Mit Esc verwirfst du das
+   Diktat. Erst ein weiteres Enter startet die Verbesserung.
+
+   Während der Aufnahme wird Audio an Deepgram gesendet. Je nach Konto kann
+   das Kosten verursachen. BetterPrompt speichert keine Audiodateien.
+   Der Schlüssel wird für dein Windows-Konto verschlüsselt gespeichert.
+
+4. Tastenkürzel
+
+   Strg + O          Fenster öffnen oder ausblenden
+   Strg + M          Im Entwurf Diktat starten oder übernehmen
+   Shift + Enter     Neue Zeile
+   Strg + Enter      Ergebnis kopieren und Fenster ausblenden
+   Strg + N          Neuen Prompt beginnen
+   Esc               Vorgang abbrechen oder Fenster ausblenden
+
+   Solange BetterPrompt läuft, belegt Strg + O das übliche Kürzel für
+   „Datei öffnen“. Über das Zahnrad kannst du es ändern oder deaktivieren.
+
+Dein Entwurf wird beim Verbessern über die gewählte CLI verarbeitet. Es gelten
+die Nutzungsbedingungen und Limits deines Kontos. BetterPrompt speichert
+keinen Promptverlauf. Schließen blendet das Fenster in den Infobereich aus.
+
+Du kannst BetterPrompt in den Windows-Einstellungen unter „Apps“ entfernen.

@@ -1,0 +1,47 @@
+name: Release
+
+# Push a tag like v1.2.0 to build the installer on a clean runner.
+# The release is created as a draft. Review it, then publish it.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tag must match the app version
+        shell: bash
+        run: |
+          version=$(node -p "JSON.parse(require('node:fs').readFileSync('src-tauri/tauri.conf.json', 'utf8')).version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in src-tauri/tauri.conf.json"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm ci
+      # Builds without the personal-key feature and fails if a credential
+      # or a local user path ends up in the binaries.
+      - run: npm run setup
+      - name: Checksum
+        shell: bash
+        working-directory: release
+        run: sha256sum BetterPrompt-Setup-*.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "release/BetterPrompt-Setup-$VERSION-x64.exe" release/SHA256SUMS.txt \
+            --draft --verify-tag --title "BetterPrompt $VERSION" --generate-notes

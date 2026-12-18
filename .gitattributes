@@ -1,2 +1,7 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Keep LF everywhere so the prompt templates embedded in the binary
+# are identical on every machine and on CI.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.webp binary

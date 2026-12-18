@@ -1,0 +1,64 @@
+.header-actions .research-toggle[aria-pressed=true] { color: var(--sample-amber); }
+.header-actions [data-research] { position: relative; }
+.settings-list .research-setting { flex-wrap: nowrap; gap: 13px; }
+.research-setting .switch { flex: none; }
+.header-actions [data-research][aria-expanded=true] { color: var(--foreground); background: var(--border); }
+.header-actions [data-research=used]::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sample-green);
+  box-shadow: 0 0 0 1.5px var(--background);
+}
+.research-panel {
+  width: min(344px, calc(100vw - 32px));
+  max-height: var(--radix-popover-content-available-height);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 9px 10px 10px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--ui-line);
+  background: var(--card);
+  box-shadow: var(--ui-overlay);
+  font-size: 12.25px;
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: lift 130ms cubic-bezier(.22, 1, .36, 1);
+}
+.research-heading { display: flex; align-items: center; gap: 7px; }
+.research-heading strong { font-weight: 580; letter-spacing: -.02em; font-size: 13.7px; }
+.research-heading .icon-btn { margin-left: auto; }
+.research-panel .ui-button.icon-btn { --h: 27px; --radius: 8px; --icon: 15px; flex: none; }
+.research-panel p { margin: 3px 6px 3px 0; color: var(--muted-foreground); }
+.research-panel ul {
+  list-style: none;
+  margin: 5px -5px -4px 0;
+  padding: 0 5px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-line) transparent;
+  border-top: 1px solid var(--sample-edge);
+}
+.research-panel ul:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; border-radius: 6px; }
+.research-panel li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: start;
+  padding-block: 4px;
+}
+.research-panel li + li { border-top: 1px solid var(--sample-edge); }
+.research-panel bdi {
+  padding-block: 5px;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+  color: var(--ui-label);
+  cursor: text;
+  user-select: text;
+}
+.research-error { grid-column: 1 / -1; color: var(--sample-red); }
