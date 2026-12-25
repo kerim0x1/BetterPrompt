@@ -55,10 +55,14 @@ pub enum Model {
     Default,
     #[serde(rename = "claude-fable-5-2")]
     Fable,
-    #[serde(rename = "claude-opus-5-5")]
+    #[serde(rename = "claude-opus-5-6")]
     Opus,
-    #[serde(rename = "claude-sonnet-5-5")]
+    #[serde(rename = "claude-sonnet-5-6")]
     Sonnet,
+    #[serde(rename = "claude-opus-5-5")]
+    Opus55,
+    #[serde(rename = "claude-sonnet-5-5")]
+    Sonnet55,
 }
 
 impl Model {
@@ -68,8 +72,10 @@ impl Model {
             Self::Sol => Engine::Codex(Some("gpt-6.2-sol")),
             Self::Default => Engine::Codex(None),
             Self::Fable => Engine::Claude("claude-fable-5-2"),
-            Self::Opus => Engine::Claude("claude-opus-5-5"),
-            Self::Sonnet => Engine::Claude("claude-sonnet-5-5"),
+            Self::Opus => Engine::Claude("claude-opus-5-6"),
+            Self::Sonnet => Engine::Claude("claude-sonnet-5-6"),
+            Self::Opus55 => Engine::Claude("claude-opus-5-5"),
+            Self::Sonnet55 => Engine::Claude("claude-sonnet-5-5"),
         }
     }
 }
@@ -89,22 +95,29 @@ pub fn instructions(language: Language, effort: Effort, target: Target, research
             "Do not call tools. Use established domain knowledge without browsing.".to_owned()
         }
     };
-    let output = if research {
-        "If you used web search, after the complete prompt add a separate line containing exactly <<<BP_SOURCES>>> and then up to four relevant HTTPS source URLs from the actual search results, one per line. This separate block is for the app to display outside the copyable prompt. If you did not use web search, return just the prompt."
-    } else {
-        "Return only the finished prompt."
-    };
     // The target only influences the rewrite. The model alone selects the CLI.
     let guidance = match target {
         Target::Codex => include_str!("codex-target.txt"),
         Target::Claude => include_str!("claude-target.txt"),
     };
+    // Work out the intent first, then rewrite with the expert words for it.
+    let guidance = [
+        guidance,
+        include_str!("reframe.txt"),
+        include_str!("vocabulary.txt"),
+    ]
+    .map(str::trim)
+    .join("\n\n");
+    let mut output = include_str!("reframe-output.txt").trim().to_owned();
+    if research {
+        output.push_str(" If you used web search, add after these notes another separate line containing exactly <<<BP_SOURCES>>> and then up to four relevant HTTPS source URLs from the actual search results, one per line.");
+    }
     include_str!("rewrite.txt")
         .trim()
         .replace("{language}", language)
         .replace("{tools}", &tools)
-        .replace("{output}", output)
-        .replace("{guidance}", guidance.trim())
+        .replace("{output}", &output)
+        .replace("{guidance}", &guidance)
 }
 
 pub fn validate(draft: &str) -> Result<&str, &'static str> {
@@ -192,6 +205,8 @@ mod tests {
             ("gpt-6.2-sol", Engine::Codex(Some("gpt-6.2-sol"))),
             ("default", Engine::Codex(None)),
             ("claude-fable-5-2", Engine::Claude("claude-fable-5-2")),
+            ("claude-opus-5-6", Engine::Claude("claude-opus-5-6")),
+            ("claude-sonnet-5-6", Engine::Claude("claude-sonnet-5-6")),
             ("claude-opus-5-5", Engine::Claude("claude-opus-5-5")),
             ("claude-sonnet-5-5", Engine::Claude("claude-sonnet-5-5")),
         ] {
@@ -202,6 +217,18 @@ mod tests {
         let claude = instructions(Language::English, Effort::High, Target::Claude, true);
         assert!(codex.contains("For Codex") && !codex.contains("For Claude Code"));
         assert!(claude.contains("For Claude Code") && !claude.contains("For Codex"));
+        for target in [Target::Codex, Target::Claude] {
+            for research in [true, false] {
+                let prompt = instructions(Language::Original, Effort::Ultra, target, research);
+                assert!(prompt.contains("coyote time") && prompt.contains("linearizability"));
+                assert!(prompt.contains("<<<BP_REFRAME>>>") && !prompt.contains('{'));
+                assert_eq!(prompt.contains("<<<BP_SOURCES>>>"), research);
+                // Windows allows 32,767 characters per command line, including escaped quotes and flags.
+                let quoted =
+                    prompt.encode_utf16().count() + prompt.matches(['"', '\\', '\n']).count();
+                assert!(quoted < 30_000, "{quoted}");
+            }
+        }
         for prompt in [codex, claude] {
             assert!(!prompt.contains('{'));
             assert!(prompt.contains("continuous prose"));
@@ -272,14 +299,16 @@ mod tests {
                 || lower.contains("page four")
                 || lower.contains("fourth page")
         );
-        for unsupported in [
-            "page 3",
-            "page three",
-            "third page",
-            "localstorage",
-            "sessionstorage",
-        ] {
+        for unsupported in ["page 3", "page three", "third page"] {
             assert!(!lower.contains(unsupported), "Unexpected {unsupported}");
+        }
+        // Reload is undecided, so browser storage may only appear as something to leave out.
+        for sentence in lower.split(['.', '\n']) {
+            let stores = sentence.contains("localstorage") || sentence.contains("sessionstorage");
+            let ruled_out = ["don't", "don’t", "do not", "avoid", "without", "never"]
+                .iter()
+                .any(|word| sentence.contains(word));
+            assert!(!stores || ruled_out, "Unexpected storage: {sentence}");
         }
     }
 
@@ -338,6 +367,131 @@ mod tests {
         assert!(text.contains("bloom") || text.contains("halation"));
         assert!(text.contains("rain") && text.contains("camera") && text.contains("grain"));
         assert!(!text.contains("bp_sources") && !text.contains("https://"));
+    }
+
+    // Extra High with web research is the slowest supported path on the 5.6 models.
+    async fn reframe(model: Model, draft: &str, expected: &[&str], unrelated: &[&str]) {
+        let (_tx, rx) = tokio::sync::oneshot::channel();
+        let target = match model.engine() {
+            Engine::Codex(_) => Target::Codex,
+            Engine::Claude(_) => Target::Claude,
+        };
+        let started = std::time::Instant::now();
+        let result = crate::cli::run(
+            draft.into(),
+            model,
+            Language::English,
+            target,
+            Effort::XHigh,
+            true,
+            rx,
+        )
+        .await
+        .unwrap();
+        let words = result.text.split_whitespace().count();
+        let notes = result.reframe.expect("Notes are missing");
+        println!(
+            "### {draft}\n{:?}, {words} words\n{}\n\n{notes:#?}\n",
+            started.elapsed(),
+            result.text
+        );
+        let text = result.text.to_lowercase();
+        assert!(!text.contains("bp_") && !text.contains("goal:"));
+        assert!(!notes.goal.is_empty());
+        for term in expected {
+            // Alternatives are separated by a bar, since good wording varies.
+            assert!(
+                term.split('|').any(|word| text.contains(word)),
+                "Missing {term}"
+            );
+        }
+        for term in unrelated {
+            assert!(!text.contains(term), "Unexpected {term}");
+        }
+    }
+
+    #[tokio::test]
+    #[ignore = "Uses one Claude request with web search"]
+    async fn live_reframe_scene() {
+        reframe(Model::Opus, "Mach mir in Unreal Engine 5.8 eine verlassene U-Bahn-Station bei Nacht. Ein Zug steht mit offenen Türen da. Keine Menschen.", &["aaa", "lumen", "bloom", "tone curve|tone mapp|tonemapp|color grad|post-process", "roughness", "train"], &["coyote", "netcode"]).await;
+    }
+
+    #[tokio::test]
+    #[ignore = "Uses one Claude request with web search"]
+    async fn live_reframe_game_feel() {
+        reframe(Model::Sonnet, "ey der sprung in meinem jump n run fühlt sich voll scheiße an, irgendwie schwammig und man fällt dauernd von den kanten runter obwohl man gedrückt hat", &["coyote time", "buffer"], &["bloom", "lumen", "color grading", "netcode"]).await;
+    }
+
+    #[tokio::test]
+    #[ignore = "Uses one Claude request with web search"]
+    async fn live_reframe_performance() {
+        reframe(Model::Sonnet, "Mein Unreal Spiel ruckelt jedes mal kurz wenn ein neuer Gegner das erste mal kommt, danach gehts", &["hitch", "shader"], &["bloom", "color grading", "coyote"]).await;
+    }
+
+    #[tokio::test]
+    #[ignore = "Uses one Claude request with web search"]
+    async fn live_reframe_backend() {
+        reframe(Model::Opus, "Wenn Leute im Shop doppelt auf bezahlen klicken wird manchmal zweimal abgebucht. Node und Postgres.", &["idempoten"], &["bloom", "coyote", "player", "aaa"]).await;
+    }
+
+    #[tokio::test]
+    #[ignore = "Uses one Claude request with web search"]
+    async fn live_reframe_leaves_plain_writing_alone() {
+        reframe(
+            Model::Sonnet,
+            "Schreib meinem Vermieter eine kurze E-Mail, dass die Heizung seit Montag kaputt ist.",
+            &["heating"],
+            &["bloom", "cinematic", "graphics", "lighting", "player"],
+        )
+        .await;
+    }
+
+    #[tokio::test]
+    #[ignore = "Uses one Codex request with web search"]
+    async fn live_reframe_codex() {
+        reframe(Model::Astra, "wenn ich mit nem freund online spiele springt der andere spieler immer so hin und her und meine treffer zählen nicht obwohl ich voll drauf war", &["interpolat", "lag compensation"], &["bloom", "color grading", "coyote"]).await;
+    }
+
+    // A draft that already knows what it wants must come back with every fact intact.
+    #[tokio::test]
+    #[ignore = "Uses one Claude request with web search"]
+    async fn live_reframe_keeps_every_detail() {
+        let draft = "Ich baue in Godot 4.4 ein 2D-Metroidvania namens Aschefall, Auflösung 640x360, Pixel Art, bitte nichts Realistisches. \
+            In scenes/player/Player.gd ist die Bewegung, in scenes/enemies/Moth.tscn der erste Gegner. \
+            Der Dash soll 0,18 Sekunden dauern und genau 96 Pixel weit gehen, danach 0,6 Sekunden Abklingzeit. In der Luft geht nur ein Dash, der lädt sich beim Landen oder an einer Wand wieder auf. \
+            Während des Dashs ist man unverwundbar, außer gegen Stacheln, die töten immer. \
+            Die Motte hat 3 Lebenspunkte, kreist erst um den Spieler und stürzt dann runter, vorher soll man das deutlich sehen. Wenn man sie im Sturz mit dem Dash trifft, verliert sie 2 Punkte, sonst 1. \
+            Taste ist Shift, auf dem Controller R2, und beides muss man umbelegen können. Ob der Dash von Anfang an da ist oder erst gefunden wird, hab ich noch nicht entschieden. \
+            Bitte keine Plugins, und Enemy.gd nicht anfassen, die benutzt noch jemand anders. Ach ja und der Sound dash_02.ogg liegt schon in assets/sfx.";
+        reframe(
+            Model::Opus,
+            draft,
+            &[
+                "godot 4.4",
+                "aschefall",
+                "640x360|640×360|640 x 360|640 × 360",
+                "pixel art|pixel-art",
+                "scenes/player/player.gd",
+                "scenes/enemies/moth.tscn",
+                "0.18",
+                "96",
+                "0.6",
+                "spike",
+                "wall",
+                "3 hit|three hit|3 health|three health|3 hp",
+                "shift",
+                "r2",
+                "remap|rebind",
+                "plugin",
+                "enemy.gd",
+                "dash_02.ogg",
+                "assets/sfx",
+                "telegraph|anticipation|wind-up|windup",
+                "undecided|not decided|haven't decided|not yet decided|open question|still open",
+            ],
+            &["photoreal", "lumen", "netcode"],
+        )
+        .await;
     }
 
     #[tokio::test]

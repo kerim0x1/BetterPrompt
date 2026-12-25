@@ -47,7 +47,7 @@ export function ModelPicker({ value, change, focusEditor }: {
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content className="choice-menu model-menu" side="top" align="start"
-          sideOffset={6} collisionPadding={14} loop onKeyDown={moveAcross}
+          sideOffset={6} collisionPadding={8} loop onKeyDown={moveAcross}
           onCloseAutoFocus={event => {
             if (selected.current) {
               selected.current = false

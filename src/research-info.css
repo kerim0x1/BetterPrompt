@@ -62,3 +62,13 @@
   user-select: text;
 }
 .research-error { grid-column: 1 / -1; color: var(--sample-red); }
+.header-actions .reframe-info { color: var(--sample-amber); }
+.header-actions .reframe-info[aria-expanded=true] { background: var(--border); }
+.reframe-notes { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ui-line) transparent; padding-right: 6px; user-select: text; }
+.reframe-notes:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+.research-panel .reframe-notes > p { color: var(--foreground); margin: 3px 0 7px; }
+.reframe-notes dl { margin: 0; }
+.reframe-notes dl > div, .reframe-notes section { padding-block: 6px; border-top: 1px solid var(--sample-edge); }
+.reframe-notes dt { font-weight: 580; color: var(--sample-amber); overflow-wrap: anywhere; }
+.reframe-notes dd { margin: 1px 0 0; color: var(--muted-foreground); }
+.reframe-notes section strong { font-weight: 580; }

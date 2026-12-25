@@ -14,6 +14,7 @@ pub struct Rewrite {
     pub text: String,
     pub research: Research,
     pub sources: Vec<String>,
+    pub reframe: Option<crate::reframe::Reframe>,
 }
 
 impl Research {
@@ -50,6 +51,7 @@ impl Research {
             } else {
                 Vec::new()
             },
+            reframe: None,
         }
     }
 }

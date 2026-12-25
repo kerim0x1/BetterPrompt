@@ -11,11 +11,12 @@ import { useDictation } from "./useDictation"
 import logo from "../artwork/icon.svg"
 import { Choice, IconButton, Keys, Notice, Tip, usePreference } from "./controls"
 import {
-  claudeEfforts, defaultEffort, desktop, dictationLanguages, efforts, languages, legacyModels, message, models, native,
-  providerFor, providers, researchModes, targets, themes, type Status, type Target, type Rewrite,
+  claudeEfforts, defaultEfforts, desktop, dictationLanguages, effortProfileFor, efforts, languages, legacyModels, message, models, native,
+  providerFor, providers, switchModes, targets, themes, type Status, type Target, type Rewrite,
 } from "./desktop"
 import { ModelPicker, TargetPicker } from "./Models"
 import { Settings } from "./Settings"
+import { ReframeInfo } from "./ReframeInfo"
 import { ResearchInfo } from "./ResearchInfo"
 import { ThinkingPicker, ThinkingStatus, type ActiveRequest } from "./Thinking"
 
@@ -30,17 +31,19 @@ export function App() {
   const [status, setStatus] = useState<Status | null>(null)
   const [theme, setTheme] = usePreference("theme", themes, "dark")
   const [language, setLanguage] = usePreference("language", languages, "english")
-  const [researchMode, setResearchMode] = usePreference("webResearch", researchModes, "on")
+  const [researchMode, setResearchMode] = usePreference("webResearch", switchModes, "on")
   const researchEnabled = researchMode === "on"
   const toggleResearch = () => setResearchMode(researchEnabled ? "off" : "on")
   const [dictationLanguage, setDictationLanguage] = usePreference("dictationLanguage", dictationLanguages, "en")
   const [model, setModel] = usePreference("model", models, "gpt-6.3-astra", legacyModels)
   const [target, setTarget] = usePreference("target", targets, "codex")
-  const [codexEffort, setCodexEffort] = usePreference("effort", efforts, defaultEffort)
-  const [claudeEffort, setClaudeEffort] = usePreference("claudeEffort", claudeEfforts, defaultEffort)
+  const [codexEffort, setCodexEffort] = usePreference("effort", efforts, defaultEfforts.codex)
+  const [claudeEffort, setClaudeEffort] = usePreference("claudeEffort", claudeEfforts, defaultEfforts.claude)
+  const [claude56Effort, setClaude56Effort] = usePreference("claude56Effort", claudeEfforts, defaultEfforts.claude56)
   const provider = providerFor(model)
   const available = provider === "claude" ? status?.claudeAvailable : status?.codexAvailable
-  const effort = provider === "claude" ? claudeEffort : codexEffort
+  const effortProfile = effortProfileFor(model)
+  const effort = { codex: codexEffort, claude: claudeEffort, claude56: claude56Effort }[effortProfile]
   const [draft, setDraft] = useState("")
   const [rewrite, setRewrite] = useState<Rewrite | null>(null)
   const result = rewrite?.text ?? null
@@ -182,7 +185,7 @@ export function App() {
   function keyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return
     // A closing popup can still be mounted when focus has returned to the editor.
-    if (event.target instanceof Element && event.target.closest('[role="menu"], [data-thinking-popover], [data-research-popover]')) return
+    if (event.target instanceof Element && event.target.closest('[role="menu"], [data-thinking-popover], [data-research-popover], [data-reframe-popover]')) return
     if (event.key === "Escape") {
       event.preventDefault()
       if (voice.active) cancelVoice()
@@ -234,10 +237,10 @@ export function App() {
   const focusEditor = () => editor.current?.focus({ preventScroll: true })
   const generationControls = <>
     <ModelPicker value={model} change={key => { setModel(key); setError("") }} focusEditor={focusEditor} />
-    <ThinkingPicker key={provider} model={model} value={effort}
+    <ThinkingPicker key={effortProfile} model={model} value={effort}
       onChange={next => {
-        if (provider === "codex") setCodexEffort(next)
-        else if (next !== "ultra") setClaudeEffort(next)
+        if (effortProfile === "codex") setCodexEffort(next)
+        else if (next !== "ultra") (effortProfile === "claude56" ? setClaude56Effort : setClaudeEffort)(next)
         setError("")
       }}
       focusEditor={focusEditor} />
@@ -270,6 +273,7 @@ export function App() {
           ) : null}
           <div className="header-actions">
             {!settings && <>
+              {showResult && rewrite?.reframe && <ReframeInfo notes={rewrite.reframe} />}
               {showResult && rewrite ? <ResearchInfo research={rewrite.research} sources={rewrite.sources} />
                 : <Tip label={researchEnabled ? "Web research on · Click to turn off" : "Web research off · Click to turn on"}>
                     <Button size="sm" variant="ghost" className="icon-btn research-toggle" disabled={working}

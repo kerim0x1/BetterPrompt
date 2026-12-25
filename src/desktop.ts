@@ -6,6 +6,8 @@ export const models = {
   "gpt-6.2-sol": "GPT-6.2 Sol",
   default: "CLI default",
   "claude-fable-5-2": "Claude Fable 5.2",
+  "claude-opus-5-6": "Claude Opus 5.6",
+  "claude-sonnet-5-6": "Claude Sonnet 5.6",
   "claude-opus-5-5": "Claude Opus 5.5",
   "claude-sonnet-5-5": "Claude Sonnet 5.5",
 }
@@ -37,6 +39,14 @@ export const efforts = {
 }
 export type Effort = keyof typeof efforts
 export const defaultEffort = "high"
+// The 5.6 levels are calibrated differently, so they keep their own setting and start at Extra High.
+export type EffortProfile = Provider | "claude56"
+export function effortProfileFor(model: Model): EffortProfile {
+  return model === "claude-opus-5-6" || model === "claude-sonnet-5-6" ? "claude56" : providerFor(model)
+}
+export const defaultEfforts = {
+  codex: defaultEffort, claude: defaultEffort, claude56: "xhigh",
+} as const satisfies Record<EffortProfile, Effort>
 export const languages = {
   english: "English",
   german: "German",
@@ -44,11 +54,18 @@ export const languages = {
 }
 export const themes = { dark: "Dark", light: "Light", system: "System" }
 export const dictationLanguages = { de: "German", en: "English", multi: "Auto-detect" }
-export const researchModes = { on: "On", off: "Off" }
+export const switchModes = { on: "On", off: "Off" }
+export type Reframe = {
+  goal: string
+  terms: { name: string; meaning: string }[]
+  also: string[]
+  missing: string[]
+}
 export type Rewrite = {
   text: string
   research: "off" | "protected" | "unconfirmed" | "used"
   sources: string[]
+  reframe?: Reframe | null
 }
 export type DictationLanguage = keyof typeof dictationLanguages
 export type DictationEvent = {
@@ -136,7 +153,7 @@ export function message(error: unknown, provider: Provider = "codex") {
     case "network": return cli + " cannot be reached right now. Check your internet connection."
     case "version": return "Update " + cli + " and try again."
     case "limit": return "The usage limit of " + cli + " has been reached. Try again later."
-    case "timeout": return cli + " has not answered after two minutes."
+    case "timeout": return cli + " has not answered in time. Try again or choose a lower thinking level."
     case "empty": return cli + " returned no text. Try again."
     default: return cli + " could not improve the prompt. Check the sign-in with "
       + (claude ? "claude auth status" : "codex login status") + " in a terminal."

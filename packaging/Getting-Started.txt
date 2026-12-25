@@ -21,7 +21,7 @@ BetterPrompt for Windows
 
    Open BetterPrompt from the Start menu. In the model menu at the bottom
    left, choose a model of the CLI you are signed in to. If you only use
-   Claude Code, pick Claude Sonnet 5.5, for example.
+   Claude Code, pick Claude Sonnet 5.6, for example.
 
    "Optimize for" sets who will receive the finished prompt. It does not
    change which CLI is used.

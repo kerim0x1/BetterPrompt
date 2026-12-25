@@ -7,6 +7,7 @@ mod credentials;
 mod dictation;
 mod palette;
 mod preferences;
+mod reframe;
 mod research;
 mod rewrite;
 

@@ -1,6 +1,6 @@
 use crate::rewrite::{self, Effort, Engine, Language, Model, Target};
 use crate::{
-    claude, codex,
+    claude, codex, reframe,
     research::{Research, Rewrite},
 };
 use std::{
@@ -15,7 +15,13 @@ use tokio::{
     sync::oneshot,
 };
 
-const TIMEOUT: Duration = Duration::from_secs(120);
+// Extra High takes about a minute for a short draft, so long drafts need more room.
+fn timeout(effort: Effort) -> Duration {
+    Duration::from_secs(match effort {
+        Effort::Low | Effort::Medium | Effort::High => 120,
+        Effort::XHigh | Effort::Max | Effort::Ultra => 300,
+    })
+}
 const MAX_STREAM: u64 = 2 * 1024 * 1024;
 
 fn directories() -> Vec<PathBuf> {
@@ -120,8 +126,8 @@ pub async fn run(
     let reason = tokio::select! {
         biased;
         _ = cancel => "cancelled",
-        _ = tokio::time::sleep(TIMEOUT) => "timeout",
-        result = exchange(&mut child, input.as_bytes(), model.engine(), mode) => return result,
+        _ = tokio::time::sleep(timeout(effort)) => "timeout",
+        result = exchange(&mut child, input.as_bytes(), model.engine(), mode) => return result.map(reframe::separate),
     };
     // Reap the native process before dropping its temporary working directory.
     let _ = child.kill().await;

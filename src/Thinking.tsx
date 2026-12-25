@@ -5,7 +5,9 @@ import * as Slider from "@radix-ui/react-slider"
 import { Brain, ChevronDown, RotateCcw } from "lucide-react"
 import { ThinkingLoader } from "./affect/thinking-loader"
 import { ProviderMark } from "./Models"
-import { claudeEfforts, defaultEffort, efforts, models, providerFor, type Effort, type Model } from "./desktop"
+import {
+  claudeEfforts, defaultEfforts, effortProfileFor, efforts, models, providerFor, type Effort, type Model,
+} from "./desktop"
 import "./thinking.css"
 
 const levelsByProvider: Record<"codex" | "claude", Effort[]> = {
@@ -50,6 +52,8 @@ export function ThinkingPicker({ model, value, onChange, focusEditor }: PickerPr
   const descriptionId = useId()
   const levels = levelsByProvider[providerFor(model)]
   const maxLevel = levels.length - 1
+  const fallback = defaultEfforts[effortProfileFor(model)]
+  const resetLabel = "Reset to " + efforts[fallback]
   const shown = preview ?? value
   const index = levels.indexOf(shown)
 
@@ -91,8 +95,8 @@ export function ThinkingPicker({ model, value, onChange, focusEditor }: PickerPr
             <Brain aria-hidden="true" size={17} />
             <strong>Thinking</strong>
             <span>{models[model]}</span>
-            <button type="button" aria-label="Reset to High" title="Reset to High"
-              disabled={shown === defaultEffort} onClick={() => commit(defaultEffort)}>
+            <button type="button" aria-label={resetLabel} title={resetLabel}
+              disabled={shown === fallback} onClick={() => commit(fallback)}>
               <RotateCcw size={13} /> Reset
             </button>
           </div>

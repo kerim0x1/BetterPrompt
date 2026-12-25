@@ -25,11 +25,11 @@ You need WebView2 and the CLI of the model that should write the prompt. Sign in
 | CLI for Windows | Models in the menu | Sign in | Check the sign-in |
 | --- | --- | --- | --- |
 | [Codex CLI](https://developers.openai.com/codex/cli/) | GPT-6.3 Astra, GPT-6.2 Sol, CLI default | `codex login` | `codex login status` |
-| [Claude Code](https://code.claude.com/docs/en/setup) | Claude Fable 5.2, Opus 5.5, Sonnet 5.5 | `claude auth login` | `claude auth status` |
+| [Claude Code](https://code.claude.com/docs/en/setup) | Claude Fable 5.2, Opus 5.6, Sonnet 5.6, Opus 5.5, Sonnet 5.5 | `claude auth login` | `claude auth status` |
 
 The app looks for `codex.exe` and `claude.exe` in the Windows `PATH` and in common install locations, including `%USERPROFILE%\.local\bin` and the global npm packages. If you get an error about unknown options, update that CLI.
 
-The app passes the [full model ID](https://code.claude.com/docs/en/model-config) of the version shown to the Claude CLI through `--model`. The choices are `claude-fable-5-2`, `claude-opus-5-5` and `claude-sonnet-5-5`. An update keeps your previous model choice. If Haiku was selected, Sonnet 5.5 is now preselected.
+The app passes the [full model ID](https://code.claude.com/docs/en/model-config) of the version shown to the Claude CLI through `--model`. The choices are `claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-opus-5-5` and `claude-sonnet-5-5`. An update keeps your previous model choice. If Haiku was selected, Sonnet 5.5 is now preselected.
 
 **Claude Max and Ultra include Fable 5.2.** Across all Fable models you can use up to 50 % of your regular weekly limit. With extra usage credit enabled, reaching a usage limit can lead to charges. On Pro, Fable is billed through extra usage credit from the first request. [Anthropic explains the included usage for each plan.](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan)
 
@@ -41,6 +41,10 @@ BetterPrompt does not change any billing settings. When Anthropic bills a reques
 
 - **Codex** puts the desired outcome, the binding requirements and fitting success criteria first. [OpenAI recommendations](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.3-astra#prompting-best-practices)
 - **Claude** highlights the supplied context, concrete examples and verifiable behavior. For bugs, the observed and the expected behavior are the focus. [Claude Code best practices](https://code.claude.com/docs/en/best-practices)
+
+**Reframe** is part of every rewrite and helps with ideas you cannot name yet. The model first works out what you want, for example a look, a better game feel, smoother performance or a safe checkout. It then picks a handful of fitting expert words from a built-in vocabulary of about 500 terms and writes a shorter prompt around your goal. Games, 3D scenes and visual websites aim for AAA production quality. Engine features such as Lumen are meant to appear only if your draft names the engine.
+
+The sparkle icon in the result shows what was understood, what the terms mean, another possible reading and what you may still want to decide. These notes are never part of the copied text. If the goal is wrong, change the draft and run it again. The idea follows the [reframe skill](https://github.com/cursor/plugins/tree/main/pstack/skills/reframe) from pstack by Lauren Tan.
 
 The output language is set independently to **English**, **German** or **Same as input**. If you change the target while a result is shown, the displayed text stays. **Improve for Claude** or **Improve for Codex** rewrites the original draft.
 
@@ -60,7 +64,7 @@ The icon in the Windows system tray opens the window, and a right-click offers *
 | Ctrl + N | Clear the texts and start over |
 | Ctrl + comma | Open or close the settings |
 
-Click the thinking level next to the model. Drag the slider, click a level or use the arrow keys. Enter takes you back to the text field. **Reset** restores High. The app remembers the choice for each CLI separately. **Ultra** exists on Codex only and allows additional agents to review the wording.
+Click the thinking level next to the model. Drag the slider, click a level or use the arrow keys. Enter takes you back to the text field. **Reset** restores High, or Extra High for Opus 5.6 and Sonnet 5.6. The app remembers the choice for each CLI separately, and Opus 5.6 and Sonnet 5.6 share a setting of their own. A request is stopped after two minutes, or after five from Extra High upwards. **Ultra** exists on Codex only and allows additional agents to review the wording.
 
 While a request runs, you see the active level and the elapsed time. In the result view you can change the level and have the same input processed again with **Improve again**.
 

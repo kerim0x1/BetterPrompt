@@ -58,7 +58,8 @@ It writes the prompt and nothing else. Running it stays up to you.
 - **Your details stay exact.** File paths, commands, numbers and labels are kept literally. A correction like "page 3, no, page 4" means page 4. Open decisions stay open.
 - **The right vocabulary.** Describe the effect in your own words. With web research on, the CLI looks up the proper terms and methods, and the sources are listed next to the prompt, never inside it.
 - **Two prompt styles.** Optimize for Codex or for Claude Code, independent of which model does the writing.
-- **Thinking levels.** From Low to Max, plus Ultra on Codex. The choice is remembered per CLI.
+- **Reframe.** Works out what you really want, finds the expert words for it and explains them next to the prompt. Knows about 500 terms from game development, graphics and concurrency, and aims for AAA quality in games and 3D.
+- **Thinking levels.** From Low to Max, plus Ultra on Codex. The choice is remembered per CLI. Opus 5.6 and Sonnet 5.6 have their own setting and start at Extra High.
 - **Dictation.** Speak the draft and watch the transcript appear live.
 - **Compare and retry.** Switch between Original and Improved, edit the result, or run it again with another model.
 
@@ -83,13 +84,13 @@ It writes the prompt and nothing else. Running it stays up to you.
 | --- | --- |
 | **Platform** | Windows x64, built and tested on Windows 11. Needs WebView2, which the installer fetches if it is missing. |
 | **CLIs** | [Codex CLI](https://developers.openai.com/codex/cli/) and [Claude Code](https://code.claude.com/docs/en/setup). One of them is enough. |
-| **Models** | GPT-6.3 Astra, GPT-6.2 Sol and the Codex CLI default. Claude Fable 5.2, Opus 5.5 and Sonnet 5.5. |
+| **Models** | GPT-6.3 Astra, GPT-6.2 Sol and the Codex CLI default. Claude Fable 5.2, Opus 5.6, Sonnet 5.6, Opus 5.5 and Sonnet 5.5. |
 | **Thinking** | Low, Medium, High, Extra High, Max. Ultra on Codex only. |
-| **Prompt styles** | Codex, Claude Code |
+| **Prompt styles** | Codex, Claude Code. Reframe is part of both. |
 | **Output language** | English, German, or the language of the draft |
 | **Dictation** | [Deepgram](https://console.deepgram.com/) Nova-3 in English, German or auto-detect. Optional, with your own API key. |
 | **Interface** | English |
-| **Limits** | 32,000 characters per draft, two minutes per request |
+| **Limits** | 32,000 characters per draft, two minutes per request, five from Extra High upwards |
 
 Not supported: macOS, Linux, ARM64 builds and other model providers.
 

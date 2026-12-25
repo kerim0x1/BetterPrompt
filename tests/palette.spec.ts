@@ -9,7 +9,7 @@ declare global {
       requests: Request[]
       hidden: number
       height: number
-      finish: (text: string, research?: Rewrite["research"], sources?: string[]) => void
+      finish: (text: string, research?: Rewrite["research"], sources?: string[], reframe?: Rewrite["reframe"]) => void
       fail: (code: string) => void
     }
   }
@@ -36,8 +36,8 @@ async function start(page: Page, availability: Availability = {}) {
             case "enhance":
               host.requests.push(args)
               return new Promise<Rewrite>((resolve, reject) => {
-                host.finish = (text, research = args.research ? "unconfirmed" : "off", sources = []) =>
-                  resolve({ text, research, sources })
+                host.finish = (text, research = args.research ? "unconfirmed" : "off", sources = [], reframe = null) =>
+                  resolve({ text, research, sources, reframe })
                 host.fail = reject
               })
             case "cancel": host.fail("cancelled"); return
@@ -71,6 +71,8 @@ async function selectModel(page: Page, name: string) {
   await modelPicker(page).click()
   await page.getByRole("menuitemradio", { name, exact: true }).click()
   await expect(modelPicker(page)).toHaveAccessibleName("Model, " + name)
+  // The closing menu returns focus a moment later. Reopening before that would dismiss the new menu.
+  await expect(page.getByRole("textbox")).toBeFocused()
 }
 
 test("BetterPrompt opens ready for input with the registered Ctrl+O shortcut", async ({ page }) => {
@@ -380,6 +382,82 @@ test("the model, optimization target and provider-specific efforts survive reloa
   })
 })
 
+test("Opus and Sonnet 5.6 start at Extra High and keep their level apart from the other models", async ({ page }) => {
+  await start(page)
+  const draft = page.getByRole("textbox")
+  await draft.fill("Plan the migration")
+  const level = (name: string) => page.getByRole("button", { name: "Thinking, " + name, exact: true })
+  for (const [label, id] of [
+    ["Claude Opus 5.6", "claude-opus-5-6"],
+    ["Claude Sonnet 5.6", "claude-sonnet-5-6"],
+  ]) {
+    await selectModel(page, label)
+    await expect(level("Extra High")).toBeVisible()
+    await draft.press("Enter")
+    await expect(page.locator(".thinking-status")).toContainText("Thinking · Extra High")
+    expect(await page.evaluate(() => window.testHost.requests.at(-1))).toMatchObject({ model: id, effort: "xhigh" })
+    await page.keyboard.press("Escape")
+    await expect(draft).toBeEditable()
+  }
+  const slider = await openThinking(page)
+  await expect(page.getByLabel("Reset to Extra High")).toBeDisabled()
+  await slider.press("Home")
+  await slider.press("Enter")
+  await selectModel(page, "Claude Opus 5.5")
+  await expect(level("High")).toBeVisible()
+  await selectModel(page, "GPT-6.3 Astra")
+  await expect(level("High")).toBeVisible()
+  await selectModel(page, "Claude Opus 5.6")
+  await page.reload()
+  await expect(level("Low")).toBeVisible()
+  await openThinking(page)
+  await page.getByLabel("Reset to Extra High").click()
+  await expect(slider).toHaveAttribute("aria-valuetext", "Extra High")
+})
+
+for (const width of [720, 390]) {
+  test("Reframe notes explain the terms and stay out of the clipboard at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 296 })
+    await start(page)
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { value: {
+        writeText: async (text: string) => { document.body.dataset.clip = text },
+      } })
+    })
+    const draft = page.getByRole("textbox")
+    await draft.fill("the jump feels bad")
+    await draft.press("Enter")
+    await expect(page.locator(".thinking-status")).toBeVisible()
+    const result = "Make the jump forgiving."
+    await page.evaluate(text => window.testHost.finish(text, "used", ["https://example.org"], {
+      goal: "The jump should feel fair and direct.",
+      terms: Array.from({ length: 8 }, (_, i) => ({ name: "term " + i, meaning: "A plain explanation. ".repeat(5) })),
+      also: ["Input lag, if menus feel slow too."],
+      missing: ["Whether a controller is supported."],
+    }), result)
+    await expect(draft).toHaveValue(result)
+    const info = page.getByRole("button", { name: "What Reframe understood" })
+    await expect(info).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole("button", { name: "Hide", exact: true })).toBeInViewport({ ratio: 1 })
+    await info.click()
+    const panel = page.locator("[data-reframe-popover]")
+    await expect(panel).toContainText("The jump should feel fair and direct.")
+    await expect(panel.locator("dt")).toHaveCount(8)
+    await expect(panel).toBeInViewport({ ratio: 1 })
+    expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    const last = panel.getByText("Whether a controller is supported.")
+    await last.scrollIntoViewIfNeeded()
+    await expect(last).toBeInViewport({ ratio: 1 })
+    await page.keyboard.press("Escape")
+    await expect(panel).toBeHidden()
+    expect(await page.evaluate(() => window.testHost.hidden)).toBe(0)
+    await page.getByRole("button", { name: "Copy", exact: true }).click()
+    await expect(page.locator("body")).toHaveAttribute("data-clip", result)
+    await page.getByRole("button", { name: "Original", exact: true }).click()
+    await expect(info).toBeHidden()
+  })
+}
+
 test("Claude auth failure preserves the draft and never silently switches to Codex", async ({ page }) => {
   await start(page)
   await selectModel(page, "Claude Opus 5.5")
@@ -436,14 +514,14 @@ test("the keyboard can switch CLI columns, select a target and return to the pro
   await page.keyboard.press("ArrowRight")
   await expect(item("Claude Fable 5.2")).toBeFocused()
   await page.keyboard.press("ArrowDown")
-  await expect(item("Claude Opus 5.5")).toBeFocused()
+  await expect(item("Claude Opus 5.6")).toBeFocused()
   await page.keyboard.press("ArrowDown")
-  await expect(item("Claude Sonnet 5.5")).toBeFocused()
+  await expect(item("Claude Sonnet 5.6")).toBeFocused()
   await page.keyboard.press("ArrowLeft")
   await expect(item("CLI default")).toBeFocused()
   await page.keyboard.press("ArrowRight")
   await page.keyboard.press("Enter")
-  await expect(modelPicker(page)).toHaveAccessibleName("Model, Claude Sonnet 5.5")
+  await expect(modelPicker(page)).toHaveAccessibleName("Model, Claude Sonnet 5.6")
   await expect(page.getByRole("textbox")).toBeFocused()
   await target(page, "Codex").press("ArrowRight")
   await expect(target(page, "Claude")).toBeChecked()
@@ -521,6 +599,8 @@ test("the remaining model choices forward their own CLI identifiers", async ({ p
   await draft.fill("Write a short test")
   for (const [label, id] of [
     ["Claude Fable 5.2", "claude-fable-5-2"],
+    ["Claude Opus 5.6", "claude-opus-5-6"],
+    ["Claude Sonnet 5.6", "claude-sonnet-5-6"],
     ["CLI default", "default"],
   ]) {
     await selectModel(page, label)
@@ -541,17 +621,31 @@ for (const width of [720, 390]) {
     await page.setViewportSize({ width, height: 296 })
     await start(page)
     await modelPicker(page).click()
-    await expect(page.getByRole("menuitemradio")).toHaveCount(6)
+    await expect(page.getByRole("menuitemradio")).toHaveCount(8)
     await expect(page.getByRole("menuitemradio", { name: "GPT-6.3 Astra" })).toBeChecked()
     for (const label of [
       "GPT-6.3 Astra", "GPT-6.2 Sol", "CLI default",
-      "Claude Fable 5.2", "Claude Opus 5.5", "Claude Sonnet 5.5",
+      "Claude Fable 5.2", "Claude Opus 5.6", "Claude Sonnet 5.6", "Claude Opus 5.5", "Claude Sonnet 5.5",
     ]) {
       await expect(page.getByRole("menuitemradio", { name: label, exact: true })).toBeInViewport({ ratio: 1 })
     }
     await page.keyboard.press("Escape")
     await expect(page.getByRole("menuitemradio")).toHaveCount(0)
     expect(await page.evaluate(() => window.testHost.hidden)).toBe(0)
+  })
+
+  test("the targets fit the footer at " + width + "px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 296 })
+    await start(page)
+    const labels = page.locator(".target-options label")
+    await expect(labels).toHaveText(["Codex", "Claude"])
+    await expect(page.getByRole("button", { name: /reframe/i })).toHaveCount(0)
+    for (const label of await labels.all()) await expect(label).toBeInViewport({ ratio: 1 })
+    expect(await page.locator("footer").evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+    const cli = (await page.locator(".cli").boundingBox())!
+    const picker = (await page.locator(".target-picker").boundingBox())!
+    const separate = cli.x + cli.width <= picker.x || cli.y + cli.height <= picker.y
+    expect(separate).toBe(true)
   })
 
   test("dialog and labels fit the window at " + width + "px", async ({ page }) => {

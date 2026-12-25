@@ -135,7 +135,13 @@ mod tests {
 
     #[test]
     fn passes_only_the_selected_version_to_claude() {
-        for id in ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5"] {
+        for id in [
+            "claude-fable-5-2",
+            "claude-opus-5-6",
+            "claude-sonnet-5-6",
+            "claude-opus-5-5",
+            "claude-sonnet-5-5",
+        ] {
             let model: Model = serde_json::from_value(serde_json::json!(id)).unwrap();
             let crate::rewrite::Engine::Claude(model_id) = model.engine() else {
                 panic!("Unexpected CLI for {id}");
